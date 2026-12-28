@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karamea · what a road disruption changes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark;--ground:#0E1412;--lift:#151D1A;--ink:#EAE6DA;--quiet:#9FAAA4;--bone:#E6DFCD;--sand:#D1B27A;--tide:#86B7AC;--hair:rgba(234,230,218,.14);--hair2:rgba(234,230,218,.07);--ease:cubic-bezier(.22,.61,.36,1)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:1500px;margin:0 auto;padding:18px clamp(14px,2.5vw,30px) 60px}
+  .tag{display:flex;justify-content:space-between;gap:16px;font:500 10.5px/1 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--quiet)}
+  .tag b{color:var(--ink);font-weight:500}
+  .scene{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin:34px 0 22px}
+  .facts p{margin:0 0 8px;font:300 18px/1.45 "Literata",serif;color:var(--ink);max-width:520px}
+  .facts p:nth-child(2){color:var(--quiet)}
+  .facts p.ask{margin:14px 0 0;font:500 16px/1.5 "Inter",sans-serif;color:var(--ink)}
+  .facts p.source{font:400 13px/1.5 "Inter",sans-serif;color:var(--quiet)}
+  .form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 32px;margin:26px 0 0;padding:14px 0 0;border-top:1px solid var(--hair)}
+  .form h2{margin:0 0 5px;font:500 10px/1.3 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sand)}
+  .form p{margin:0;font-size:13px;line-height:1.5;color:var(--quiet)}
+  .form a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hair)}
+  .form a:hover{border-color:var(--sand)}
+  @media (max-width:900px){.form{grid-template-columns:1fr 1fr}}
+  @media (max-width:900px){.scene{grid-template-columns:1fr}}
+  h1{font:300 clamp(36px,4.5vw,62px)/1.08 "Literata",serif;margin:0;letter-spacing:-.015em}
+  h1 em{font-style:italic;color:var(--tide)}
+  .sub{margin:0;max-width:520px;font:italic 300 17px/1.45 "Literata",serif;color:var(--quiet)}
+  .controls{display:flex;align-items:center;gap:10px 28px;flex-wrap:wrap;margin:0 0 10px;min-height:38px}
+  .lenses{display:flex;gap:4px}
+  .lenses label{position:relative;cursor:pointer;font:500 13px/1.3 "Inter",sans-serif;padding:9px 14px;color:var(--quiet);border-bottom:1px solid transparent;transition:color .3s}
+  .lenses label span{color:var(--sand);margin-right:8px}
+  .lenses input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .lenses label:has(input:checked){color:var(--ink);border-bottom-color:var(--sand)}
+  .lenses label:has(input:focus-visible){outline:1px solid var(--tide);outline-offset:3px}
+  .days{display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .4s;font:500 13px/1.3 "Inter",sans-serif;color:var(--quiet)}
+  .days.on{opacity:1;pointer-events:auto}
+  .days b{color:var(--sand);font-weight:500}
+  .days i{font-style:normal;color:var(--quiet);min-width:150px}
+  .days input{width:220px;accent-color:var(--sand)}
+  .days input:focus-visible{outline:1px solid var(--tide);outline-offset:4px}
+  .moves{display:none;gap:6px;flex-wrap:wrap;align-items:center}
+  .moves.on{display:flex}
+  .moves button{font:500 12px/1.3 "Inter",sans-serif;color:var(--quiet);background:none;border:1px solid var(--hair);padding:9px 12px;cursor:pointer;transition:color .3s,border-color .3s,background .3s}
+  .moves button:hover{color:var(--ink);border-color:var(--quiet)}
+  .moves button[aria-pressed="true"]{color:var(--ground);background:var(--tide);border-color:var(--tide)}
+  .moves button:focus-visible{outline:1px solid var(--tide);outline-offset:3px}
+  .moves .short{margin-left:14px;font:400 12px/1.4 "Inter",sans-serif;color:var(--quiet)}
+  .moves .short b{font:300 30px/1 "Literata",serif;letter-spacing:0;color:var(--sand);margin-right:6px;vertical-align:-6px}
+  .model-note{display:none;margin:0 0 12px;color:var(--quiet);font-size:13px;line-height:1.5;max-width:900px}
+  .model-note.on{display:block}
+  .stage{position:relative;background:var(--ground);border:1px solid var(--hair2);overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .geo path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+  .geo .coast{stroke:var(--ink);stroke-opacity:.55;stroke-width:1}
+  .geo .river{stroke:var(--tide);stroke-opacity:.7;stroke-width:1.2}
+  .geo .road{stroke:var(--ink);stroke-opacity:.16;stroke-width:.8}
+  .geo .highway{stroke:var(--sand);stroke-opacity:.85;stroke-width:1.6}
+  .layer{transition:opacity .9s var(--ease)}
+  svg[data-lens="1"] .only2, svg[data-lens="1"] .only3, svg[data-lens="2"] .only3, svg[data-lens="3"] .only2, svg[data-lens="4"] .only2, svg[data-lens="4"] .closure, svg:not([data-lens="4"]) .only4{opacity:0}
+  .mark{cursor:pointer;transform-box:view-box;transition:transform 1.4s var(--ease)}
+  .mark .s{fill:var(--bone);fill-rule:evenodd;stroke:var(--bone);stroke-width:0;stroke-opacity:.8;vector-effect:non-scaling-stroke;transition:fill .5s,stroke-width .5s}
+  .mark:focus{outline:none}
+  .mark .name{fill:var(--quiet);font:400 11px "Inter",sans-serif;letter-spacing:.02em;opacity:0;transition:opacity .6s}
+  svg[data-lens="2"] .mark .name, svg[data-lens="3"] .mark .name, svg[data-lens="4"] .mark .name{opacity:1}
+  .mark.hit .s{fill:var(--ground);stroke-width:1.1}
+  .mark.hit .name{fill:var(--sand)}
+  .mark.held .s{fill:var(--tide);stroke:var(--tide)}
+  .mark.held .name{fill:var(--tide)}
+  .target line{stroke:var(--tide);stroke-width:1.2} .target text{fill:var(--tide);font:italic 300 15px "Literata",serif}
+  .mark.sel .s{fill:var(--sand);stroke:var(--sand)} .mark.sel.hit .s{fill:var(--ground)}
+  .mark.sel .name{fill:var(--sand)}
+  .callouts line{stroke:var(--ink);stroke-opacity:.22;stroke-width:.7} .callouts circle{fill:var(--bone)}
+  .callouts text{fill:var(--quiet);font:400 11px "Inter",sans-serif;letter-spacing:.02em;cursor:pointer;transition:fill .3s}
+  .callouts text.sel{fill:var(--sand)}
+  .callouts text:hover{fill:var(--ink)}
+  .axis{fill:var(--quiet);font:500 10.5px "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+  .axis-title{fill:var(--quiet);font:italic 300 15px "Literata",serif}
+  .closure line{stroke:var(--sand);stroke-width:1.2;stroke-dasharray:3 6}
+  .closure text{fill:var(--sand);font:italic 300 15px "Literata",serif}
+  .closure{transition:transform .6s var(--ease)}
+  .leaders line{stroke:var(--sand);stroke-opacity:.5;stroke-width:.8} .leaders circle{fill:var(--sand);fill-opacity:.7}
+  .plabel{fill:var(--quiet);font:italic 300 13px "Literata",serif}
+  .plabel.sand{fill:var(--sand)}
+  .say{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  footer{margin-top:14px;font-size:11px;line-height:1.6;color:var(--quiet);max-width:1100px}
+  .tip{position:absolute;left:0;top:0;max-width:280px;padding:12px 14px 13px;background:rgba(21,29,26,.96);border:1px solid var(--hair);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s}
+  .tip.on{opacity:1;transform:none}
+  .tip h3{margin:0 0 2px;font:300 19px/1.2 "Literata",serif;color:var(--ink)}
+  .tip p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--quiet)}
+  .tip p.k{font:500 10px/1.4 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--quiet);margin-top:8px}
+  .tip p.hit{color:var(--sand)}
+  footer a{color:var(--tide)}
+  @media (max-width:700px){.lenses,.days{flex-wrap:wrap}.days i{min-width:0}.days input{width:100%}.lenses label{padding:9px 10px}}
+  @media (prefers-reduced-motion:reduce){.mark,.layer,.mark .s,.mark .l,.mark .name,.closure,.days,.lenses label,.moves button{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag"><span><b>Rowan Studio</b>&nbsp; Field of Marks</span><span>Illustrative study</span></div>
+  <header class="scene">
+    <h1>Karamea: what a road disruption changes</h1>
+    <div class="facts">
+      <p>In February 2022, slips cut road access to Karamea. Escorted convoys began on 14 February; general traffic returned on 21 February.</p>
+      <p class="ask">If access is disrupted again, what can local businesses prepare for?</p>
+      <p class="source">The map is real. The effects on businesses below are an invented planning scenario, not an account of what happened in 2022.</p>
+    </div>
+  </header>
+  <div class="controls">
+    <div class="lenses" role="radiogroup" aria-label="View">
+      <label><input type="radio" name="lens" value="1" checked>The places</label>
+      <label><input type="radio" name="lens" value="2">Where they are</label>
+      <label><input type="radio" name="lens" value="3">During a disruption</label>
+      <label><input type="radio" name="lens" value="4">Test a response</label>
+    </div>
+    <label class="days" id="dayswrap"><span>Assume road access is disrupted for</span><input type="range" id="days" min="0.5" max="14" step="0.5" value="2" aria-label="Days road access is disrupted"><b id="daysval">two days</b><i id="dayscount"></i></label>
+    <div class="moves" id="moves" role="group" aria-label="Planning assumptions"></div>
+  </div>
+  <p class="model-note" id="model-note">Twelve places in this model depend on visitors and change immediately. Four depend on supplies. Select a stock change to see what it could buy; it will not bring visitors back.</p>
+  <div class="stage">
+    <svg id="field" viewBox="0 0 1440 900" data-lens="1" role="img" aria-labelledby="ft" aria-describedby="say">
+      <title id="ft">Karamea business scenario in four views</title>
+      <g class="layer only2 geo" id="geo"></g>
+      <g class="layer only2" id="plabels"></g><g class="layer only2 leaders" id="leaders"></g><g class="layer only2 callouts" id="callouts"></g>
+      <g class="layer only3" id="axis"></g>
+      <g id="marks"></g>
+      <g class="layer only3 closure" id="closure"></g>
+      <g class="layer only4 target" id="target"></g>
+    </svg>
+    <div class="tip" id="tip" aria-hidden="true"></div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+  <div class="say" id="text-equivalent"></div>
+  <section class="form" aria-label="The form">
+    <div><h2>What the views show</h2><p>Each mark stays recognisable. Change the view to see location, dependence on the road and the limits of a stock response.</p></div>
+    <div><h2>Visual reference</h2><p><a href="https://collections.tepapa.govt.nz/object/218013">Richard Killeen's <i>Age of Fishes</i></a>: distinct pieces that can be rearranged. No artwork is reproduced here.</p></div>
+    <div><h2>Decision reference</h2><p><a href="https://www.dairynz.co.nz/feed/fundamentals/feed-wedges/">DairyNZ's feed wedge</a>: a field ordered against a target to inform a practical choice.</p></div>
+    <div><h2>Beyond this town</h2><p>A business could use its own verified places, commitments or assets to see a shared dependency and test a response.</p></div>
+  </section>
+
+  <noscript><p>Without scripting the marks stay gathered in the field.</p></noscript>
+  <footer>Map: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors, ODbL</a>. Business types, operating estimates and responses are illustrative; they do not assess any named Karamea organisation. The 2022 road record: <a href="https://bullerdc.govt.nz/media/cb2aw42y/220427-council-agenda-27-april-2022-public-copy-mk4.pdf">Buller District Council</a>. Code: <a href="https://github.com/rachel-rowanadvisory/field-of-marks">github.com/rachel-rowanadvisory/field-of-marks</a>.</footer>
+</main>
+<script src="geo.js"></script>
+<script src="art.js"></script>
+<script>
+/* Twenty illustrative place types at approximate positions drawn from OpenStreetMap. hours = time until the modelled road dependency changes (Infinity = not assessed). Cutouts are in art.js. f = the field pose, placed by eye: x, y, scale, rotation. */
+const MARKS=[
+ {id:'foodshop',name:'Food shop',what:'Groceries and household supplies.',lon:172.1283,lat:-41.2513,need:'routine deliveries',hours:48,wait:'two days',closed:'In this model, local stock covers two days of ordinary trade. Demand may also change.',f:[815, 305, 1.25, 5]},
+ {id:'fuel',name:'Fuel stop',what:'Fuel supply.',lon:172.1287,lat:-41.2511,need:'fuel deliveries',hours:168,wait:'about a week',closed:'In this model, local fuel stock covers a week. Demand may also change.',f:[560, 610, 1.3, -14]},
+ {id:'cafe',name:'Café',what:'Food and drink for locals and visitors.',lon:172.1284,lat:-41.2517,need:'visitor arrivals',hours:0,wait:'not at all',closed:'Visitor sales stop in this model. Local sales are not estimated.',f:[360, 535, 1.1, 6]},
+ {id:'bakery',name:'Bakery',what:'Bread and food for locals and visitors.',lon:172.1287,lat:-41.2521,need:'visitor arrivals',hours:0,wait:'not at all',closed:'Visitor sales stop in this model. Local sales and delivery needs are not estimated.',f:[1160, 440, 1.2, -6]},
+ {id:'visitorinfo',name:'Visitor information',what:'Information for people coming to the area.',lon:172.1287,lat:-41.2512,need:'visitor arrivals',hours:0,wait:'not at all',closed:'Visitor enquiries fall in this model. Other work is not estimated.',f:[470, 320, 1.55, -9]},
+ {id:'restaurant',name:'Restaurant and motel',what:'Food and accommodation.',lon:172.1203,lat:-41.2497,need:'visitor arrivals',hours:0,wait:'not at all',closed:'New visitor bookings stop in this model. Trade with people already here is not estimated.',f:[280, 330, 1.05, -10]},
+ {id:'mainmotel',name:'Main street motel',what:'Accommodation.',lon:172.1118,lat:-41.248,need:'visitor arrivals',hours:0,wait:'not at all',closed:'New visitor bookings stop in this model. Existing guests are not assessed.',f:[650, 190, 1.0, 24]},
+ {id:'rivermotels',name:'Riverside motels',what:'Accommodation.',lon:172.1307,lat:-41.2576,need:'visitor arrivals',hours:0,wait:'not at all',closed:'New visitor bookings stop in this model. Existing guests are not assessed.',f:[790, 720, 1.2, -3]},
+ {id:'riverrestaurant',name:'Riverside restaurant',what:'Food and accommodation.',lon:172.1297,lat:-41.2618,need:'visitor arrivals',hours:0,wait:'not at all',closed:'Visitor trade falls in this model. Local trade is not estimated.',f:[1200, 640, 1.15, 14]},
+ {id:'backpackers',name:'Backpackers',what:'Accommodation.',lon:172.1137,lat:-41.2477,need:'visitor arrivals',hours:0,wait:'not at all',closed:'New visitor bookings stop in this model. Existing guests are not assessed.',f:[1300, 280, 1.1, -8]},
+ {id:'holidaypark',name:'Holiday park',what:'Accommodation.',lon:172.1064,lat:-41.2591,need:'visitor arrivals',hours:0,wait:'not at all',closed:'New visitor arrivals stop in this model. Existing guests are not assessed.',f:[300, 700, 1.25, 4]},
+ {id:'campground',name:'Campground',what:'Camping.',lon:172.1154,lat:-41.2502,need:'visitor arrivals',hours:0,wait:'not at all',closed:'New visitor arrivals stop in this model. Existing campers are not assessed.',f:[1060, 760, 1.1, -4]},
+ {id:'clinic',name:'Health clinic',what:'Local health services.',lon:172.1198,lat:-41.2492,need:'medicine deliveries',hours:24,wait:'a day',closed:'Medicine deliveries are delayed in this model. Clinical service capacity is not estimated.',f:[585, 380, 0.95, -7]},
+ {id:'fire',name:'Fire station',what:'Emergency response.',lon:172.1217,lat:-41.2494,need:'not assessed',hours:Infinity,wait:'not assessed',closed:'No immediate road effect is assessed here. Longer disruption and outside support are beyond this model.',f:[870, 160, 1.1, -6]},
+ {id:'police',name:'Police station',what:'Local policing.',lon:172.1112,lat:-41.2476,need:'not assessed',hours:Infinity,wait:'not assessed',closed:'No immediate road effect is assessed here. Longer disruption and outside support are beyond this model.',f:[410, 165, 1.0, 10]},
+ {id:'school',name:'School',what:'Local schooling.',lon:172.1168,lat:-41.2492,need:'not assessed',hours:Infinity,wait:'not assessed',closed:'No immediate road effect is assessed here. Longer disruption and outside support are beyond this model.',f:[530, 775, 1.0, -18]},
+ {id:'museum',name:'Museum',what:'A visitor destination.',lon:172.1177,lat:-41.249,need:'visitor arrivals',hours:0,wait:'not at all',closed:'Visitor arrivals stop in this model. Other activity is not estimated.',f:[150, 470, 1.1, 20]},
+ {id:'farms',name:'Dairy farms',what:'Farms on the flats, shown as a group.',lon:172.1177,lat:-41.2334,need:'milk collection',hours:48,wait:'about two days',closed:'Milk storage covers two days in this model. Collection and other options are not estimated.',f:[700, 470, 1.9, -4]},
+ {id:'attraction',name:'Visitor attraction',what:'A destination north of town, shown at the edge of the map.',lon:172.1546,lat:-41.21,need:'visitor arrivals',hours:0,wait:'not at all',closed:'Visitor arrivals stop in this model. The site itself is not assessed.',f:[950, 580, 1.5, 8],edge:[1380,80]},
+ {id:'airport',name:'Airstrip',what:'An alternative way to reach the area.',lon:172.1061,lat:-41.2374,need:'not assessed',hours:Infinity,wait:'not assessed',closed:'Air access may be possible. Its capacity, cost and availability are not estimated.',f:[1010, 250, 1.6, -11]},
+];
+const svg=document.getElementById('field'), marksG=document.getElementById('marks');
+const say=document.getElementById('say'), tip=document.getElementById('tip'), stage=document.querySelector('.stage');
+let lens=1, days=2, selected=null;
+/* geography */
+(function(){
+  const G=window.GEO; const g=document.getElementById('geo'); let s='';
+  const d=L=>L.map(p=>'M'+p.map((q,i)=>(i?'L':'')+q[0]+','+q[1]).join('')).join(' ');
+  s+=`<path class="road" d="${d(G.road)}"/><path class="river" d="${d(G.river)}"/><path class="coast" d="${d(G.coast)}"/><path class="highway" d="${d(G.highway)}"/>`;
+  g.innerHTML=s;
+  const P=window.PROJ, b=P(172.1298,-41.2655), n=P(172.1546,-41.21), sea=P(172.089,-41.262), riv=P(172.139,-41.2605), ap=P(172.1061,-41.2374);
+  document.getElementById('plabels').innerHTML=`<text class="plabel sand" x="${b[0]+14}" y="${b[1]+4}">Karamea Highway · over the Bluff · the road south</text><text class="plabel" x="${sea[0]}" y="${sea[1]}">Tasman Sea</text><text class="plabel" x="${riv[0]}" y="${riv[1]}">Karamea River</text>`;
+})();
+/* the wedge axis: five columns, how long each can go without the road */
+const AX=[[0,120],[24,340],[48,540],[168,745],[336,945],[Infinity,1160]];
+const X=h=>(AX.find(a=>a[0]===h)||[0,1160])[1];
+const HX=h=>{ if(h===Infinity) return 1160; if(h>=336) return 945; for(let i=1;i<AX.length-1;i++){ if(h<=AX[i][0]){const [h0,x0]=AX[i-1],[h1,x1]=AX[i]; return x0+(x1-x0)*(h-h0)/(h1-h0);} } return 945; };
+document.getElementById('axis').innerHTML=`<text class="axis-title" x="120" y="86">When the modelled road dependency changes</text>`+[[0,'at once'],[24,'day 1'],[48,'day 2'],[168,'week 1'],[336,'fortnight'],[Infinity,'not assessed']].map(([h,t])=>`<text class="axis" x="${X(h)}" y="120">${t}</text><line x1="${X(h)}" y1="134" x2="${X(h)}" y2="850" stroke="var(--hair2)"/>`).join('');
+/* lens iii: one column per buffer, stacked from the middle. The at-once column is the cliff. */
+const POS3=(function(){ const cols={}, out={};
+  MARKS.forEach(m=>{const x=X(m.hours); (cols[x]=cols[x]||[]).push(m);});
+  Object.entries(cols).forEach(([x,list])=>{ const n=list.length, step=n>6?50:84, top=500-(n-1)*step/2;
+    list.forEach((m,i)=>{ out[m.id]=[+x+22, top+i*step, .5, 0]; }); });
+  return out; })();
+/* lens ii: true positions, nudged apart just enough; the main-street cluster is named in two callout columns */
+const POS2=(function(){ const pts=MARKS.map(m=>{const p=m.edge||window.PROJ(m.lon,m.lat); return {id:m.id,tx:p[0],ty:p[1],x:p[0],y:p[1],fixed:!!m.edge};});
+  for(let it=0;it<400;it++){ for(let i=0;i<pts.length;i++){ const a=pts[i]; if(a.fixed) continue; let fx=(a.tx-a.x)*0.03, fy=(a.ty-a.y)*0.03;
+      for(let j=0;j<pts.length;j++){ if(i===j) continue; const b=pts[j]; const dx=a.x-b.x, dy=a.y-b.y; const d=Math.hypot(dx,dy)||0.01; const min=40; if(d<min){ fx+=dx/d*(min-d)*0.25; fy+=dy/d*(min-d)*0.25; } }
+      a.x+=fx; a.y+=fy; } }
+  const out={}; pts.forEach(q=>out[q.id]=q); return out; })();
+const CLUSTER=new Set(['backpackers','police','clinic','mainmotel','school','museum','fire','foodshop','visitorinfo','restaurant','campground','cafe','bakery','fuel']);
+(function callouts(){ const west=[], east=[]; MARKS.filter(m=>CLUSTER.has(m.id)).forEach(m=>(POS2[m.id].x<700?west:east).push(m));
+  let h=''; [[west,470,'end',-1],[east,1000,'start',1]].forEach(([list,cx,anchor,dir])=>{
+    list.sort((a,b)=>POS2[a.id].y-POS2[b.id].y); const mean=list.reduce((s,m)=>s+POS2[m.id].y,0)/list.length, gap=21, top=mean-(list.length-1)*gap/2;
+    list.forEach((m,i)=>{ const q=POS2[m.id], ly=top+i*gap, lx=cx-dir*8;
+      h+=`<line x1="${q.x+dir*17}" y1="${q.y}" x2="${lx}" y2="${ly}"/><text data-id="${m.id}" x="${cx}" y="${ly+4}" text-anchor="${anchor}">${m.name}</text>`; }); });
+  const g=document.getElementById('callouts'); g.innerHTML=h; g.querySelectorAll('text').forEach(t=>t.addEventListener('click',()=>select(t.dataset.id))); })();
+/* lens iv: the target is the 2022 closure, the 9th to the 21st. Each move changes how long its marks can go without the road. */
+const TARGET=288;
+const MOVES=[
+ {id:'scripts',label:'Store 14 days of medicines',to:{clinic:336}},
+ {id:'tank',label:'Store 14 days of fuel',to:{fuel:336}},
+ {id:'shelf',label:'Store 14 days of groceries',to:{foodshop:336}},
+ {id:'vat',label:'Store four days of milk',to:{farms:96}},
+];
+const on=new Set();
+function h4(m){ let h=m.hours; MOVES.forEach(v=>{ if(on.has(v.id)&&v.to[m.id]!=null) h=Math.max(h,v.to[m.id]); }); return h; }
+function held(m){ return h4(m)>m.hours; }
+function short(m){ return h4(m)<TARGET; }
+function movedBy(m){ return MOVES.filter(v=>on.has(v.id)&&v.to[m.id]!=null); }
+function POS4(){ const cols={}, out={};
+  MARKS.forEach(m=>{const x=Math.round(HX(h4(m))); (cols[x]=cols[x]||[]).push(m);});
+  Object.entries(cols).forEach(([x,list])=>{ const n=list.length, step=n>14?36:n>6?46:84, sc=n>14?.36:n>6?.44:.5, top=500-(n-1)*step/2;
+    list.forEach((m,i)=>{ out[m.id]=[+x+22, top+i*step, sc, 0]; }); });
+  return out; }
+(function(){ const tx=HX(TARGET); document.getElementById('target').innerHTML=`<line x1="${tx}" y1="104" x2="${tx}" y2="866"/><text x="${tx-12}" y="862" text-anchor="end">12-day planning comparison</text>`; })();
+(function(){ const w=document.getElementById('moves');
+  w.innerHTML=MOVES.map(v=>`<button type="button" data-move="${v.id}" aria-pressed="false">${v.label}</button>`).join('')+'<span class="short" id="shortcount"></span>';
+  w.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.move; on.has(id)?on.delete(id):on.add(id); b.setAttribute('aria-pressed',on.has(id)); layout(); })); })();
+let P4=null;
+function pos(m){ if(lens===1) return m.f; if(lens===2){ const q=POS2[m.id]; return [q.x,q.y,.3,0]; } if(lens===4) return P4[m.id]; return POS3[m.id]; }
+/* build */
+MARKS.forEach((m,i)=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','mark'); g.dataset.id=m.id; g.setAttribute('tabindex','0'); g.setAttribute('role','button');
+  g.innerHTML=`<g class="art">${window.ART[m.id]}</g><text class="name" x="0" y="0"></text>`; g.style.transitionDelay=(i*28)+'ms';
+  g.addEventListener('click',()=>select(m.id)); g.addEventListener('focus',()=>select(m.id)); g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(m.id);}});
+  marksG.appendChild(g); });
+function dayword(d){ const w={0.5:'half a day',1:'a day',2:'two days',3:'three days',4:'four days',5:'five days',6:'six days',7:'a week',14:'two weeks'}; return w[d]||(d+' days'); }
+function hit(m){ return m.hours < days*24; }
+function layout(){ svg.dataset.lens=lens; P4=POS4();
+  MARKS.forEach(m=>{ const g=marksG.querySelector(`[data-id="${m.id}"]`); const [x,y,s,r]=pos(m);
+    g.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+    const t=g.querySelector('.name');
+    if(lens===2){ t.textContent=CLUSTER.has(m.id)?'':m.name; const left=!!m.edge; t.setAttribute('x', left?-66:66); t.setAttribute('y', 12); t.setAttribute('text-anchor',left?'end':'start'); t.style.fontSize=(10.5/.3)+'px'; }
+    else if(lens>=3){ t.textContent=m.name; t.setAttribute('x',64); t.setAttribute('y',9); t.setAttribute('text-anchor','start'); t.style.fontSize=(11/s)+'px'; }
+    else t.textContent='';
+    g.classList.toggle('hit', (lens===3 && hit(m)) || (lens===4 && short(m))); g.classList.toggle('held', lens===4 && held(m) && !short(m)); g.setAttribute('aria-label', aria(m)); });
+  document.getElementById('leaders').innerHTML = MARKS.map(m=>{const q=POS2[m.id]; return Math.hypot(q.x-q.tx,q.y-q.ty)>6 ? `<line x1="${q.tx}" y1="${q.ty}" x2="${q.x}" y2="${q.y}"/><circle cx="${q.tx}" cy="${q.ty}" r="1.6"/>` : '';}).join('');
+  const cl=document.getElementById('closure'); const cx=HX(days*24);
+  cl.innerHTML=`<line x1="${cx}" y1="104" x2="${cx}" y2="866"/><text x="${cx+12}" y="${862}">closed for ${dayword(days)}</text>`;
+  document.getElementById('dayswrap').classList.toggle('on',lens===3); document.getElementById('moves').classList.toggle('on',lens===4); document.getElementById('model-note').classList.toggle('on',lens===4);
+  document.getElementById('shortcount').innerHTML=`<b>${MARKS.filter(short).length}</b>of 16 assessed places affected by day 12`; document.getElementById('daysval').textContent=dayword(days);
+  const covered=['clinic','fuel','foodshop'].filter(id=>!short(MARKS.find(m=>m.id===id))).length;
+  document.getElementById('model-note').textContent=on.size
+    ? `${covered} of the three supply points can now cover a 12-day disruption in this model. Extra milk storage buys time but still falls short. The twelve visitor-dependent places are unchanged. These quantities are invented.`
+    : 'Twelve places in this model depend on visitors and change immediately. Four depend on supplies. Select a stock change to see what it could buy; it will not bring visitors back.';
+  document.getElementById('dayscount').textContent=`· ${MARKS.filter(hit).length} of 16 assessed places affected in this model`;
+  say.textContent=summary(); if(tipFor) showTip(tipFor); }
+function aria(m){ const base=`${m.name}. ${m.what}`; if(lens===1) return base; if(lens===2) return `${base} Approximate location on the map.`; if(lens===4) return `${base} ${m.hours===Infinity?'No direct road effect assessed.':short(m)?'Modelled dependency affected before day 12.':'Modelled dependency covered through day 12.'}${held(m)?' With hypothetical change: '+movedBy(m).map(v=>v.label).join(', ')+'.':''}`; return `${base} Modelled dependency: ${m.need}; time before it changes: ${m.wait}. ${m.hours===Infinity?'This place is not assessed at this duration. ':hit(m)?'Affected at this duration. ':'Not affected at this duration in the model. '}${m.closed}`; }
+function summary(){ if(lens===1) return 'The places: twenty distinct marks represent types of places in Karamea. The effects shown later are invented.'; if(lens===4){ const a=MARKS.filter(short); return `Test a response: ${a.length} of sixteen assessed places have a road dependency affected before day twelve${on.size?' after the selected stock assumptions':''}. Visitor arrivals are unchanged by extra stock. Four other places are not assessed.`; } if(lens===2) return 'Where they are: the same twenty marks sit on an OpenStreetMap drawing of Karamea. Their types and positions are illustrative.'; const a=MARKS.filter(hit); return `During a disruption: ${a.length} of sixteen assessed places have a modelled road dependency affected after ${dayword(days)}. Four other places are not assessed.`; }
+function select(id){ selected=id; marksG.querySelectorAll('.mark').forEach(g=>g.classList.toggle('sel',g.dataset.id===id)); document.querySelectorAll('#callouts text').forEach(t=>t.classList.toggle('sel',t.dataset.id===id)); showTip(id); }
+/* the card: what this mark is, in the terms of the lens you are in */
+let tipFor=null;
+function showTip(id){ const m=MARKS.find(x=>x.id===id); if(!m) return; tipFor=id;
+  let h=`<h3>${m.name}</h3><p>${m.what}</p>`;
+  if(lens===4){ const mv=movedBy(m); h+=`<p class="k">By day 12 in this model</p><p class="${short(m)?'hit':''}">${m.hours===Infinity?'Not assessed':short(m)?'Road dependency affected':'Road dependency covered'}</p>`+(mv.length?`<p class="k">Hypothetical change</p><p>${mv.map(v=>v.label).join('<br>')}</p>`:''); }
+  if(lens===3) h+=`<p class="k">Modelled dependency</p><p>${m.need}</p><p class="k">When it changes</p><p>${m.wait}</p><p class="${hit(m)?'hit':''}">${m.closed}</p>`;
+  tip.innerHTML=h; tip.classList.add('on');
+  const g=marksG.querySelector(`[data-id="${id}"]`), r=g.getBoundingClientRect(), sr=stage.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight;
+  let x=r.right-sr.left+14, y=r.top-sr.top+r.height/2-th/2;
+  if(x+tw>sr.width-8) x=r.left-sr.left-tw-14;
+  tip.style.left=Math.max(8,x)+'px'; tip.style.top=Math.min(Math.max(8,y),sr.height-th-8)+'px'; }
+function hideTip(){ tipFor=null; tip.classList.remove('on'); }
+marksG.querySelectorAll('.mark').forEach(g=>{ g.addEventListener('mouseenter',()=>showTip(g.dataset.id)); g.addEventListener('mouseleave',()=>{ if(selected) showTip(selected); else hideTip(); }); g.addEventListener('blur',()=>{ if(!selected) hideTip(); }); });
+document.querySelectorAll('#callouts text').forEach(t=>{ t.addEventListener('mouseenter',()=>showTip(t.dataset.id)); t.addEventListener('mouseleave',()=>{ if(selected) showTip(selected); else hideTip(); }); });
+svg.addEventListener('click',e=>{ if(!e.target.closest('.mark') && !e.target.closest('#callouts text')){ selected=null; marksG.querySelectorAll('.mark').forEach(g=>g.classList.remove('sel')); document.querySelectorAll('#callouts text').forEach(t=>t.classList.remove('sel')); hideTip(); } });
+document.getElementById('text-equivalent').innerHTML=(()=>{const keep=[lens,days]; const out=[]; lens=1; out.push(summary()); lens=2; out.push(summary()); lens=3; days=2; out.push(summary()); days=7; out.push(summary()); [lens,days]=keep; return '<p>'+out.join('</p><p>')+'</p>';})();
+document.querySelectorAll('input[name=lens]').forEach(r=>r.addEventListener('change',()=>{lens=+r.value; hideTip(); layout(); if(selected) setTimeout(()=>{ if(selected) showTip(selected); },1800);}));
+document.getElementById('days').addEventListener('input',e=>{days=+e.target.value; layout();});
+const q=new URLSearchParams(location.search); (q.get('moves')||'').split(',').filter(Boolean).forEach(id=>{ const b=document.querySelector(`[data-move="${id}"]`); if(b){on.add(id); b.setAttribute('aria-pressed','true');} }); if(q.get('lens')){lens=+q.get('lens'); document.querySelector(`input[name=lens][value="${lens}"]`).checked=true;} if(q.get('days')){days=+q.get('days'); document.getElementById('days').value=days;} if(q.get('sel')) selected=q.get('sel');
+/* first load in the field: the marks settle once, as if just tipped out. Never looped, nothing on return. */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(lens===1 && !still){ MARKS.forEach((m,i)=>{ const g=marksG.querySelector(`[data-id="${m.id}"]`); const [x,y,s,r]=m.f;
+    g.style.transition='none'; g.style.transform=`translate(${720+(x-720)*.78}px,${540+(y-540)*.78}px) rotate(${r+((i*37)%29-14)}deg) scale(${s*.96})`; });
+  marksG.getBoundingClientRect();
+  MARKS.forEach((m,i)=>{ const g=marksG.querySelector(`[data-id="${m.id}"]`); g.style.transition=`transform 2.6s var(--ease) ${120+i*40}ms`; });
+  requestAnimationFrame(()=>{ layout(); setTimeout(()=>MARKS.forEach((m,i)=>{ const g=marksG.querySelector(`[data-id="${m.id}"]`); g.style.transition=''; g.style.transitionDelay=(i*28)+'ms'; }),3600); });
+} else layout();
+if(selected) setTimeout(()=>select(selected), lens===1&&!still?3400:1800);
+</script>
+</body>
+</html>
